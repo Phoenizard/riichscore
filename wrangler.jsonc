@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "riichscore",
+  "account_id": "7860e5ca67248740f2cb3d11242fe596",
+  "main": "./build/sites-worker.ts",
+  "compatibility_date": "2026-05-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "riichscore-db",
+    "database_id": "d8e58606-b562-42c4-9b4b-e9ec86c74d19",
+    "migrations_dir": "drizzle"
+  }]
+}

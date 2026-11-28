@@ -1,4 +1,4 @@
-// Server-only authorization: email is matched to the verified Sites owner metadata.
+// Server-only authorization: email is matched to the verified Cloudflare Access identity.
 // Never infer ownership from first access or from a client-provided field.
 export function isOrganizer(user: { userId: string; email: string } | null) {
   return !!user?.userId && user.email.trim().toLowerCase() === "phzdjxy@sas.upenn.edu";

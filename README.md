@@ -1,6 +1,6 @@
 # RiichScore
 
-个人使用的半庄记分册，部署在 ChatGPT Sites，记录保存于配套 D1 数据库。网站保持 owner-private，仅站点所有者可访问，访问控制由 Sites 执行。
+个人使用的半庄记分册，源码由 GitHub 管理，部署在自己的 Cloudflare Workers 与 D1。公开登记表保持开放；组织者后台通过 Cloudflare Access 验证组织者邮箱。
 
 - 四麻：25,000 点开始；(最终点数 − 30,000) / 1,000 + 50 / 10 / −10 / −30。同分平分顺位点。
 - 三麻：(最终点数 − 35,000) / 1,000 + 15 / 0 / −15。同分按开局座次排序。
@@ -10,19 +10,41 @@
 
 `data/initial-matches.json` 是 2026-10-09 的五场截图记录。截图没有开局座次，因此标为未知；已有记录无同分，结算不受影响。初始数据只在部署后显式导入，不在网页加载或数据库迁移时重新插入。
 
-## 开发
+## 开发与部署
 
-使用 Sites 配套 Vinext 工具链，无需用户安装或运行本地服务。
+Node.js >= 22.13.0。安装依赖后运行：
 
 ```sh
-npm run dev -- --hostname 127.0.0.1
-node --experimental-strip-types --test lib/scoring.test.ts
+npm ci
+npm run dev
+npm run build
+node --experimental-strip-types --test lib/scoring.test.ts lib/hand-calculator.test.ts lib/availability.test.ts lib/cloudflare-access.test.ts
 npx tsc --noEmit
 ```
 
-数据库结构在 `db/schema.ts`，迁移在 `drizzle/`。Sites 发布时应用迁移。本地预览数据库与线上数据库相互独立。
+Cloudflare Workers Builds 连接此仓库的 `main` 分支：
 
-本应用依赖 Sites 的私有访问边界；如以后改变网站受众，应同时增加应用内写入权限控制。
+- Build command: `npm run build`
+- Deploy command: `npm run db:migrate && npm run deploy`
+- Node.js version: `24`
+- Preview builds: 关闭，避免预览误用生产数据库。
+
+`wrangler.jsonc` 声明自己的账号、Worker 和 D1 `DB` 绑定。数据库结构在 `db/schema.ts`，按顺序应用 `drizzle/` 迁移；后续变更使用 `npm run db:generate` 创建新迁移。线上迁移记录由 Wrangler 管理，不要重复执行 `database/schema.sql`。
+
+初始示例数据不会自动导入。线上数据通过单独迁移复制到新的 D1，数据导出不提交到 GitHub。
+
+## 组织者登录
+
+在 Cloudflare Access 创建一个 self-hosted application，保护新站点的 `/availability/admin`（包括子路径）和 `/api/availability/admin`，允许 `phzdjxy@sas.upenn.edu` 通过邮箱验证码登录。
+
+在 Worker 的运行时变量设置：
+
+- `CF_ACCESS_TEAM_DOMAIN`：Zero Trust team domain，如 `your-team.cloudflareaccess.com`，不含协议。
+- `CF_ACCESS_AUD`：该 Access application 的 Application Audience (AUD) Tag。
+
+两项都是公开标识，不是密钥。应用验证 Access JWT 的签名、issuer、audience 与有效期，再检查组织者邮箱；不会信任原 Sites 身份请求头。未配置时，后台默认拒绝访问。
+
+公开对局记分接口沿用 v14 的访问方式，登记表仍使用每份答卷自己的随机修改凭证。旧修改链接换成新域名后保留原路径及 fragment；浏览器不会自动迁移旧域名的 localStorage。
 
 ## 分数与役种
 
