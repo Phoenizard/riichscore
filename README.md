@@ -1,6 +1,6 @@
 # RiichScore
 
-个人使用的半庄记分册，源码由 GitHub 管理，部署在自己的 Cloudflare Workers 与 D1。公开登记表保持开放；组织者后台通过 Cloudflare Access 验证组织者邮箱。
+个人使用的半庄记分册，源码由 GitHub 管理，部署在自己的 Cloudflare Workers 与 D1。公开登记表保持开放；组织者后台使用独立的管理员密码登录。
 
 - 四麻：25,000 点开始；(最终点数 − 30,000) / 1,000 + 50 / 10 / −10 / −30。同分平分顺位点。
 - 三麻：(最终点数 − 35,000) / 1,000 + 15 / 0 / −15。同分按开局座次排序。
@@ -18,7 +18,7 @@ Node.js >= 22.13.0。安装依赖后运行：
 npm ci
 npm run dev
 npm run build
-node --experimental-strip-types --test lib/scoring.test.ts lib/hand-calculator.test.ts lib/availability.test.ts lib/cloudflare-access.test.ts
+node --experimental-strip-types --test lib/scoring.test.ts lib/hand-calculator.test.ts lib/availability.test.ts lib/admin-session.test.ts
 npx tsc --noEmit
 ```
 
@@ -35,14 +35,15 @@ Cloudflare Workers Builds 连接此仓库的 `main` 分支：
 
 ## 组织者登录
 
-在 Cloudflare Access 创建一个 self-hosted application，保护新站点的 `/availability/admin`（包括子路径）和 `/api/availability/admin`，允许 `phzdjxy@sas.upenn.edu` 通过邮箱验证码登录。
+Cloudflare → Workers & Pages → riichscore → Settings → Variables and Secrets → Add：
 
-在 Worker 的运行时变量设置：
+- Type: `Secret`
+- Variable name: `ADMIN_PASSWORD`
+- Value: 由管理员自行设置，至少 12 个字符。
 
-- `CF_ACCESS_TEAM_DOMAIN`：Zero Trust team domain，如 `your-team.cloudflareaccess.com`，不含协议。
-- `CF_ACCESS_AUD`：该 Access application 的 Application Audience (AUD) Tag。
+保存并部署后访问 `/login`，输入该密码即可查看 `/availability/admin`。密码不写入 GitHub；服务端使用 HttpOnly、Secure、SameSite=Lax 的签名会话 cookie，12 小时后过期。修改密钥后，旧会话自动失效。未配置密钥时，后台拒绝访问。
 
-两项都是公开标识，不是密钥。应用验证 Access JWT 的签名、issuer、audience 与有效期，再检查组织者邮箱；不会信任原 Sites 身份请求头。未配置时，后台默认拒绝访问。
+无需开通 Cloudflare Zero Trust 或新增账单服务。登入请求限制为同源 POST，并限制单个 Worker 实例上的失败尝试。
 
 公开对局记分接口沿用 v14 的访问方式，登记表仍使用每份答卷自己的随机修改凭证。旧修改链接换成新域名后保留原路径及 fragment；浏览器不会自动迁移旧域名的 localStorage。
 

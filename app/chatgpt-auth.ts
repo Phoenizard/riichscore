@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { env } from "cloudflare:workers";
-import { verifyAccessToken } from "@/lib/cloudflare-access";
+import { ADMIN_COOKIE, verifyAdminSession } from "@/lib/admin-session";
 
 export type ChatGPTUser = {
   userId: string;
@@ -10,16 +10,18 @@ export type ChatGPTUser = {
   fullName: string | null;
 };
 
-const SIGN_IN_PATH = "/availability/admin";
-const SIGN_OUT_PATH = "/cdn-cgi/access/logout";
+const SIGN_IN_PATH = "/login";
+const SIGN_OUT_PATH = "/api/auth/logout";
 const CALLBACK_PATH = "/callback";
 
-// Keep existing imports compatible while using a verified Cloudflare identity.
+// Keep existing imports compatible while using a signed administrator session.
 export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
   const requestHeaders = await headers();
-  const user = await verifyAccessToken(requestHeaders.get("cf-access-jwt-assertion"), env.CF_ACCESS_TEAM_DOMAIN, env.CF_ACCESS_AUD);
+  const cookies = (requestHeaders.get("cookie") ?? "").split(";").map(value => value.trim());
+  const token = cookies.find(value => value.startsWith(`${ADMIN_COOKIE}=`))?.slice(ADMIN_COOKIE.length + 1) ?? null;
+  const user = await verifyAdminSession(token, env.ADMIN_PASSWORD);
   if (!user) return null;
-  return { userId: user.sub, displayName: user.name ?? user.email, email: user.email, fullName: user.name ?? null };
+  return { userId: "organizer", displayName: user.email, email: user.email, fullName: null };
 }
 
 export async function requireChatGPTUser(
