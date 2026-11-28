@@ -1,0 +1,122 @@
+[
+  {
+    "id": "initial-20261009-1",
+    "date": "2026-10-09",
+    "mode": 4,
+    "seatsKnown": false,
+    "players": [
+      {
+        "name": "托托",
+        "score": 18400
+      },
+      {
+        "name": "dd",
+        "score": 40500
+      },
+      {
+        "name": "kirin",
+        "score": 10700
+      },
+      {
+        "name": "Ferrocene",
+        "score": 30400
+      }
+    ]
+  },
+  {
+    "id": "initial-20261009-2",
+    "date": "2026-10-09",
+    "mode": 4,
+    "seatsKnown": false,
+    "players": [
+      {
+        "name": "托托",
+        "score": 29900
+      },
+      {
+        "name": "dd",
+        "score": 29400
+      },
+      {
+        "name": "kirin",
+        "score": 40000
+      },
+      {
+        "name": "凤凰",
+        "score": 700
+      }
+    ]
+  },
+  {
+    "id": "initial-20261009-3",
+    "date": "2026-10-09",
+    "mode": 4,
+    "seatsKnown": false,
+    "players": [
+      {
+        "name": "托托",
+        "score": 31200
+      },
+      {
+        "name": "dd",
+        "score": 31500
+      },
+      {
+        "name": "kirin",
+        "score": 38300
+      },
+      {
+        "name": "凤凰",
+        "score": -1000
+      }
+    ]
+  },
+  {
+    "id": "initial-20261009-4",
+    "date": "2026-10-09",
+    "mode": 4,
+    "seatsKnown": false,
+    "players": [
+      {
+        "name": "托托",
+        "score": 7700
+      },
+      {
+        "name": "dd",
+        "score": 22100
+      },
+      {
+        "name": "kirin",
+        "score": 47700
+      },
+      {
+        "name": "凤凰",
+        "score": 22500
+      }
+    ]
+  },
+  {
+    "id": "initial-20261009-5",
+    "date": "2026-10-09",
+    "mode": 4,
+    "seatsKnown": false,
+    "players": [
+      {
+        "name": "托托",
+        "score": 12000
+      },
+      {
+        "name": "dd",
+        "score": -2400
+      },
+      {
+        "name": "kirin",
+        "score": 28000
+      },
+      {
+        "name": "凤凰",
+        "score": 62400
+      }
+    ]
+  }
+]
